@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Editor de Texto con Estadísticas</title>
+<style>
+    body { font-family: Arial; margin: 20px; background:#f4f4f4; }
+    #toolbar button { margin-right: 5px; padding: 6px 10px; }
+    #editor {
+        width: 100%;
+        height: 250px;
+        background:white;
+        padding:10px;
+        border:1px solid #ccc;
+        overflow-y:auto;
+    }
+    #stats { margin-top:15px; background:white; padding:10px; border:1px solid #ccc; }
+</style>
+</head>
+<body>
+<h2>Editor de Texto</h2>
+
+<div id="toolbar">
+    <button onclick="document.execCommand('bold')">Negrita</button>
+    <button onclick="document.execCommand('italic')">Cursiva</button>
+    <button onclick="document.execCommand('underline')">Subrayado</button>
+    <button onclick="copiarTexto()">Copiar</button>
+    <button onclick="cortarTexto()">Cortar</button>
+    <button onclick="pegarTexto()">Pegar</button>
+    <button onclick="calcularStats()">Actualizar estadísticas</button>
+</div>
+
+<div id="editor" contenteditable="true"></div>
+
+<div id="stats">Escribe algo y presiona "Actualizar estadísticas".</div>
+
+<script>
+function calcularStats(){
+    let texto = document.getElementById("editor").innerText;
+
+    let palabras = 0;
+    let dentro = false;
+
+    for(let i=0;i<texto.length;i++){
+        let c = texto[i];
+        if(c !== " " && c !== "\n"){
+            if(!dentro){ palabras++; dentro = true; }
+        } else {
+            dentro = false;
+        }
+    }
+
+    let vocalesStr = "aeiouAEIOU";
+    let vocales = 0;
+    for(let i=0;i<texto.length;i++){
+        for(let j=0;j<vocalesStr.length;j++){
+            if(texto[i] === vocalesStr[j]) vocales++;
+        }
+    }
+
+    let consonantes = 0;
+    for(let i=0;i<texto.length;i++){
+        let c = texto[i];
+        let esLetra = (c>='A'&&c<='Z')||(c>='a'&&c<='z');
+        let esVocal = vocalesStr.includes(c);
+        if(esLetra && !esVocal) consonantes++;
+    }
+
+    let signosStr = ",.;:!?¿¡\"";
+    let signos = 0;
+    for(let i=0;i<texto.length;i++){
+        if(signosStr.includes(texto[i])) signos++;
+    }
+
+    let digitos = 0;
+    for(let i=0;i<texto.length;i++){
+        if(texto[i]>='0' && texto[i]<='9') digitos++;
+    }
+
+    document.getElementById("stats").innerHTML = `
+        <b>Estadísticas:</b><br>
+        Palabras: ${palabras}<br>
+        Vocales: ${vocales}<br>
+        Consonantes: ${consonantes}<br>
+        Dígitos: ${digitos}<br>
+        Signos de puntuación: ${signos}<br>
+        Total de caracteres: ${texto.length}
+    `;
+}
+function copiarTexto(){
+    let editor = document.getElementById("editor");
+    let texto = editor.innerText;
+    navigator.clipboard.writeText(texto).then(()=>{
+        alert("Texto copiado al portapapeles.");
+    });
+}
+
+function cortarTexto(){
+    let editor = document.getElementById("editor");
+    let texto = editor.innerText;
+    navigator.clipboard.writeText(texto).then(()=>{
+        editor.innerText = "";
+        alert("Texto cortado.");
+    });
+}
+
+function pegarTexto(){
+    navigator.clipboard.readText().then(texto => {
+        document.getElementById("editor").innerText += texto;
+        alert("Texto pegado.");
+    });
+}
+
+</script>
+
+</body>
+</html>
